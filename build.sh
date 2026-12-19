@@ -1177,7 +1177,14 @@ function build_fe_modules() {
 
     mvn_cmd+=("${extra_mvn_opts[@]}" "${dependency_mvn_opts[@]}" "${user_settings_opts[@]}" -T "${thread_count}")
     log_file="$(mktemp)"
-    if "${mvn_cmd[@]}" 2>&1 | tee "${log_file}"; then
+    # Resolver 1.9 can exhaust its 30s lock wait while another module downloads
+    # a shared artifact. Allow for slow downloads in the parallel build
+    # without overriding an explicit lock timeout or time unit.
+    local maven_opts="${MAVEN_OPTS:-}"
+    if [[ "${thread_count}" != "1" && "${maven_opts}" != *"-Daether.syncContext.named.time"* ]]; then
+        maven_opts="-Daether.syncContext.named.time=300 ${maven_opts}"
+    fi
+    if MAVEN_OPTS="${maven_opts}" "${mvn_cmd[@]}" 2>&1 | tee "${log_file}"; then
         rm -f "${log_file}"
         return 0
     fi
