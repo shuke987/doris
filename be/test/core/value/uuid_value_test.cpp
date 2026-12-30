@@ -42,6 +42,10 @@ TEST(UUIDValueTest, ParseAndFormat) {
     ASSERT_TRUE(UUIDValue::from_string(compact, "550e8400e29b41d4a716446655440000"));
     EXPECT_EQ(compact, value);
 
+    UUIDValueType compact_uppercase;
+    ASSERT_TRUE(UUIDValue::from_string(compact_uppercase, "550E8400E29B41D4A716446655440000"));
+    EXPECT_EQ(UUIDValue::to_string(compact_uppercase), "550e8400-e29b-41d4-a716-446655440000");
+
     UUIDValueType zero = 1;
     ASSERT_TRUE(UUIDValue::from_string(zero, "00000000-0000-0000-0000-000000000000"));
     EXPECT_EQ(zero, 0);

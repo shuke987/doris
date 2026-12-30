@@ -103,6 +103,7 @@ public class CreateFunctionTest extends TestWithFeService {
             createFunction("create function rpc_uuid_db.uuid_echo(UUID) returns UUID properties("
                     + "'type'='RPC', 'symbol'='uuid_echo', 'file'='127.0.0.1:" + server.getPort() + "')", ctx);
             Assertions.assertNotNull(received.get());
+            Assertions.assertEquals(1, received.get().getFunction().getInputsCount());
             Assertions.assertEquals(Types.PGenericType.TypeId.UUID,
                     received.get().getFunction().getInputs(0).getId());
             Assertions.assertEquals(Types.PGenericType.TypeId.UUID,
